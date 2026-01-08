@@ -1,0 +1,2586 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Professional events management calendar for 2026 with analytics, budget tracking, and ROI measurement">
+  <title>2026 Events Calendar - Enterprise Edition</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Flex:wght@300;400;500;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    /* ===================================
+       RESET & BASE STYLES
+       =================================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--body-bg);
+      min-height: 100vh;
+      line-height: 1.6;
+      scroll-behavior: smooth;
+      transition: background 0.3s ease;
+    }
+
+    /* Light Mode (Default) */
+    body.light-mode {
+      --bg-gradient: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+      --mesh-gradient: radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 1) 0, transparent 50%), radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(339, 49%, 30%, 1) 0, transparent 50%);
+      --body-bg: #f8fafc;
+      --glass-bg: rgba(255, 255, 255, 0.7);
+      --glass-border: rgba(255, 255, 255, 0.5);
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --md-sys-color-on-surface: #1e293b;
+      --md-sys-color-on-surface-variant: #49454F;
+      --md-sys-color-surface-variant: #E7E0EC;
+      --md-sys-color-primary: #6366f1;
+      --md-sys-color-error: #ef4444;
+    }
+
+    /* Dark Mode */
+    body.dark-mode {
+      --glass-bg: rgba(30, 41, 59, 0.9);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --body-bg: #0f172a;
+      --md-sys-color-on-surface: #f1f5f9;
+      --md-sys-color-on-surface-variant: #cbd5e1;
+      --md-sys-color-surface-variant: #334155;
+      --md-sys-color-primary: #818cf8;
+      --md-sys-color-error: #f87171;
+    }
+
+    /* Default to light mode */
+    body {
+      font-family: 'Roboto Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--body-bg);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.15) 0px, transparent 50%),
+        radial-gradient(at 0% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+      background-attachment: fixed;
+      background-size: cover;
+      min-height: 100vh;
+      line-height: 1.6;
+      color: var(--text-main);
+      transition: background 0.3s ease;
+    }
+
+    /* ===================================
+       MATERIAL DESIGN 3 TOKENS
+       =================================== */
+    :root {
+      /* Premium Color Palette */
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --primary-light: #818cf8;
+      --secondary: #ec4899;
+      --accent: #8b5cf6;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+
+      /* Glassmorphism Tokens */
+      --glass-bg: rgba(255, 255, 255, 0.7);
+      --glass-border: rgba(255, 255, 255, 0.5);
+      --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+      --glass-blur: blur(12px);
+
+      /* Text Colors */
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+
+      /* Material Design Surface Colors (defaults for light mode) */
+      --md-sys-color-on-surface: #1e293b;
+      --md-sys-color-on-surface-variant: #49454F;
+      --md-sys-color-surface-variant: #E7E0EC;
+      --md-sys-color-primary: #6366f1;
+      --md-sys-color-error: #ef4444;
+
+      /* Spacing Scale */
+      --spacing-xs: 4px;
+      --spacing-sm: 8px;
+      --spacing-md: 16px;
+      --spacing-lg: 24px;
+      --spacing-xl: 32px;
+      --spacing-2xl: 48px;
+      --spacing-3xl: 64px;
+
+      /* Border Radius */
+      --radius-xs: 6px;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+      --radius-full: 9999px;
+
+      /* Elevation Shadows */
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+      --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.3);
+
+      /* Animation Timing */
+      --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+      --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+      --duration-fast: 200ms;
+      --duration-normal: 300ms;
+      --duration-slow: 500ms;
+    }
+
+    /* ===================================
+       UTILITY CLASSES
+       =================================== */
+    .surface {
+      background: var(--md-sys-color-surface);
+      color: var(--md-sys-color-on-surface);
+    }
+
+    .elevation-1 {
+      box-shadow: var(--elevation-1);
+    }
+
+    .elevation-2 {
+      box-shadow: var(--elevation-2);
+    }
+
+    .elevation-3 {
+      box-shadow: var(--elevation-3);
+    }
+
+    .elevation-4 {
+      box-shadow: var(--elevation-4);
+    }
+
+    .elevation-5 {
+      box-shadow: var(--elevation-5);
+    }
+
+    /* ===================================
+       MATERIAL COMPONENTS
+       =================================== */
+
+    /* Cards */
+    .md-card {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-lg);
+      box-shadow: var(--glass-shadow);
+      transition: transform var(--duration-normal) var(--ease-out), box-shadow var(--duration-normal) var(--ease-out);
+    }
+
+    .md-card:hover {
+      box-shadow: var(--shadow-xl);
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.8);
+    }
+
+    .md-card-elevated {
+      box-shadow: var(--elevation-3);
+    }
+
+    .md-card-elevated:hover {
+      box-shadow: var(--elevation-4);
+    }
+
+    /* Buttons */
+    .md-btn {
+      padding: 12px 28px;
+      border-radius: var(--radius-full);
+      border: none;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-out);
+      font-family: 'Roboto Flex', sans-serif;
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .md-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .md-btn:active {
+      transform: translateY(0);
+    }
+
+    .md-btn-filled {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      box-shadow: var(--shadow-md);
+    }
+
+    .md-btn-filled:hover {
+      box-shadow: var(--shadow-glow);
+    }
+
+    .md-btn-tonal {
+      background: rgba(99, 102, 241, 0.1);
+      color: var(--primary-dark);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .md-btn-outlined {
+      background: transparent;
+      color: var(--text-main);
+      border: 2px solid var(--glass-border);
+    }
+
+    .md-btn-outlined:hover {
+      background: var(--glass-bg);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .md-btn-text {
+      background: transparent;
+      color: var(--md-sys-color-primary);
+      padding: 8px 16px;
+    }
+
+    /* FAB */
+    .md-fab {
+      position: fixed;
+      bottom: var(--spacing-xl);
+      right: var(--spacing-xl);
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(103, 80, 164, 0.4);
+      transition: all var(--transition-base);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 8px 24px rgba(103, 80, 164, 0.4);
+      }
+
+      50% {
+        box-shadow: 0 8px 32px rgba(103, 80, 164, 0.6), 0 0 0 8px rgba(103, 80, 164, 0.1);
+      }
+    }
+
+    .md-fab:hover {
+      box-shadow: 0 12px 36px rgba(103, 80, 164, 0.6);
+      transform: scale(1.1) rotate(90deg);
+      animation: none;
+    }
+
+    .md-fab:active {
+      transform: scale(0.95) rotate(90deg);
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      position: absolute;
+      top: var(--spacing-lg);
+      right: var(--spacing-lg);
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-base);
+      backdrop-filter: blur(10px);
+    }
+
+    .theme-toggle:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.1) rotate(20deg);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .theme-toggle:active {
+      transform: scale(0.95);
+    }
+
+    .theme-icon {
+      transition: transform 0.3s ease;
+    }
+
+    /* Chips */
+    .md-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.3);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-out);
+      backdrop-filter: blur(4px);
+    }
+
+    .md-chip:hover {
+      background: rgba(255, 255, 255, 0.6);
+      transform: translateY(-1px);
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .md-chip.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Input Fields */
+    .md-input {
+      width: 100%;
+      padding: 14px 20px;
+      border: 2px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-family: 'Roboto Flex', sans-serif;
+      background: var(--glass-bg);
+      color: var(--text-main);
+      transition: all var(--duration-fast) var(--ease-out);
+      backdrop-filter: blur(4px);
+    }
+
+    .md-input:focus {
+      outline: none;
+      background: var(--glass-bg);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    }
+
+    .md-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.6;
+    }
+
+    /* Calendar Grid */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: var(--spacing-sm);
+    }
+
+    .calendar-day {
+      background: var(--md-sys-color-surface);
+      min-height: 100px;
+      padding: var(--spacing-sm);
+      border-radius: var(--radius-md);
+      box-shadow: var(--elevation-1);
+      cursor: pointer;
+      transition: all var(--transition-base);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .calendar-day:hover {
+      box-shadow: var(--elevation-3);
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .calendar-day.has-indian-event {
+      background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+      border: 1px solid #F59E0B;
+    }
+
+    .calendar-day.has-international-event {
+      background: linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%);
+      border: 1px solid #3B82F6;
+    }
+
+    .calendar-day.has-chamber-event {
+      background: linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%);
+      border: 1px solid #22C55E;
+    }
+
+    /* Dark mode fix: Ensure date text is visible on colored event backgrounds */
+    body.dark-mode .calendar-day.has-indian-event,
+    body.dark-mode .calendar-day.has-international-event,
+    body.dark-mode .calendar-day.has-chamber-event {
+      color: #1e293b;
+      /* Force dark text on light event backgrounds */
+    }
+
+    body.dark-mode .calendar-day.has-indian-event div,
+    body.dark-mode .calendar-day.has-international-event div,
+    body.dark-mode .calendar-day.has-chamber-event div {
+      color: #1e293b !important;
+      /* Force dark text for date number */
+    }
+
+    .empty-day {
+      background: transparent;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .empty-day:hover {
+      transform: none;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 3000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.show {
+      display: flex;
+      animation: fadeIn var(--transition-base);
+    }
+
+    .modal-content {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      max-width: 700px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-2xl);
+      animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      color: var(--text-main);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(60px) scale(0.95);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Badges */
+    .vertical-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 500;
+      margin-right: var(--spacing-sm);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .vertical-solar {
+      background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%);
+      color: white;
+    }
+
+    .vertical-tech {
+      background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+      color: white;
+    }
+
+    .vertical-energy {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      color: white;
+    }
+
+    .status-badge,
+    .priority-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status-planning {
+      background: #DBEAFE;
+      color: #1E40AF;
+    }
+
+    .status-attending {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .status-attended {
+      background: #D1FAE5;
+      color: #065F46;
+    }
+
+    .status-skipped {
+      background: #FEE2E2;
+      color: #991B1B;
+    }
+
+    .priority-1 {
+      background: #FEE2E2;
+      color: #991B1B;
+    }
+
+    .priority-2 {
+      background: #FED7AA;
+      color: #9A3412;
+    }
+
+    .priority-3 {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .priority-4 {
+      background: #DBEAFE;
+      color: #1E40AF;
+    }
+
+    .priority-5 {
+      background: #D1FAE5;
+      color: #065F46;
+    }
+
+    /* Stats Card */
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: var(--spacing-xl);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--elevation-3);
+      text-align: center;
+      transition: all var(--transition-base);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      min-width: 150px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+
+    .stat-card:hover {
+      box-shadow: var(--elevation-5);
+      transform: translateY(-6px) scale(1.08);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .stat-value {
+      font-size: 40px;
+      font-weight: 700;
+      color: white;
+      font-family: 'Roboto Flex', sans-serif;
+      margin-bottom: var(--spacing-xs);
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Snackbar */
+    .snackbar {
+      position: fixed;
+      bottom: var(--spacing-xl);
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #323232;
+      color: white;
+      padding: var(--spacing-md) var(--spacing-lg);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--elevation-3);
+      z-index: 2000;
+      opacity: 0;
+      transition: all var(--transition-slow);
+      font-size: 14px;
+      max-width: 90%;
+    }
+
+    .snackbar.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .snackbar.error {
+      background: var(--md-sys-color-error);
+    }
+
+    .snackbar.success {
+      background: var(--md-sys-color-success);
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    th {
+      background: var(--md-sys-color-surface-variant);
+      padding: var(--spacing-md);
+      text-align: left;
+      font-weight: 500;
+      font-size: 14px;
+      color: var(--md-sys-color-on-surface-variant);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    th:first-child {
+      border-top-left-radius: var(--radius-md);
+    }
+
+    th:last-child {
+      border-top-right-radius: var(--radius-md);
+    }
+
+    td {
+      padding: var(--spacing-md);
+      border-bottom: 1px solid var(--md-sys-color-surface-variant);
+      font-size: 14px;
+    }
+
+    tr {
+      transition: background var(--transition-fast);
+    }
+
+    tr:hover {
+      background: var(--md-sys-color-surface-variant);
+    }
+
+    .clickable-row {
+      cursor: pointer;
+    }
+
+    /* List Items */
+    .list-item {
+      background: var(--md-sys-color-surface);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-xl);
+      margin-bottom: var(--spacing-lg);
+      box-shadow: var(--elevation-2);
+      transition: all var(--transition-base);
+      cursor: pointer;
+      border-left: 5px solid var(--md-sys-color-primary);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .list-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 5px;
+      height: 100%;
+      background: linear-gradient(180deg, transparent 0%, var(--md-sys-color-primary) 100%);
+      transition: width var(--transition-base);
+    }
+
+    .list-item:hover {
+      box-shadow: var(--elevation-4);
+      transform: translateX(8px) scale(1.01);
+    }
+
+    .list-item:hover::before {
+      width: 100%;
+      opacity: 0.05;
+    }
+
+    .list-item.indian-event {
+      border-left-color: #F59E0B;
+    }
+
+    .list-item.indian-event::before {
+      background: linear-gradient(180deg, transparent 0%, #F59E0B 100%);
+    }
+
+    .list-item.international-event {
+      border-left-color: #3B82F6;
+    }
+
+    .list-item.international-event::before {
+      background: linear-gradient(180deg, transparent 0%, #3B82F6 100%);
+    }
+
+    .list-item.chamber-event {
+      border-left-color: #22C55E;
+    }
+
+    .list-item.chamber-event::before {
+      background: linear-gradient(180deg, transparent 0%, #22C55E 100%);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .md-fab {
+        bottom: var(--spacing-lg);
+        right: var(--spacing-lg);
+      }
+
+      .calendar-day {
+        min-height: 60px;
+        padding: var(--spacing-sm);
+      }
+
+      .app-header {
+        padding: var(--spacing-md);
+        border-radius: var(--radius-lg);
+      }
+
+      .app-title {
+        font-size: 24px;
+      }
+
+      .view-btn span {
+        display: none;
+        /* Hide text on mobile, show only icon */
+      }
+
+      .view-btn {
+        padding: 10px 16px;
+      }
+    }
+
+    .ripple {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ripple::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .ripple:active::after {
+      width: 300px;
+      height: 300px;
+    }
+
+    /* Month Container */
+    .month-container {
+      background: var(--md-sys-color-surface);
+      border-radius: var(--radius-xl);
+      padding: var(--spacing-2xl);
+      box-shadow: var(--elevation-2);
+      margin-bottom: var(--spacing-2xl);
+      animation: fadeInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .month-title {
+      font-size: 28px;
+      font-weight: 400;
+      color: var(--md-sys-color-on-surface);
+      margin-bottom: var(--spacing-lg);
+      text-align: center;
+      font-family: 'Roboto Flex', sans-serif;
+    }
+
+    .day-header {
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      padding: var(--spacing-md);
+      text-align: center;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 1.2px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--elevation-1);
+    }
+
+    /* NEW DASHBOARD & NAVIGATION STYLES */
+
+    /* Segmented Control Redesign */
+    .segmented-control {
+      display: flex;
+      gap: var(--spacing-md);
+      padding: 4px;
+      background: transparent;
+      /* Remove background for floating look */
+      border: none;
+      border-radius: 0;
+    }
+
+    .view-btn {
+      flex: 1;
+      padding: 16px 24px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.4);
+      color: var(--text-muted);
+      border-radius: var(--radius-full);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--duration-normal) var(--ease-out);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      backdrop-filter: blur(8px);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .view-btn:hover {
+      background: rgba(255, 255, 255, 0.7);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      color: var(--primary);
+    }
+
+    .view-btn.active {
+      background: var(--glass-bg);
+      color: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.2), var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+
+    .view-btn span:first-child {
+      font-size: 18px;
+    }
+
+    /* Minimalist Dashboard Styles */
+    .stat-card-minimal {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-sm);
+      transition: transform var(--duration-normal);
+    }
+
+    .stat-card-minimal:hover {
+      transform: translateY(-4px);
+    }
+
+    .stat-value-big {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--md-sys-color-on-surface);
+      letter-spacing: -1px;
+    }
+
+    .stat-label-minimal {
+      font-size: 14px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 500;
+    }
+
+    /* Upcoming Event Card */
+    .upcoming-event-card {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-lg);
+      padding: var(--spacing-lg);
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--glass-border);
+      margin-bottom: var(--spacing-md);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .upcoming-event-card:hover {
+      background: rgba(255, 255, 255, 0.6);
+      transform: translateX(4px);
+    }
+
+    .date-badge-minimal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-light);
+      padding: 8px 16px;
+      border-radius: 12px;
+      min-width: 60px;
+    }
+
+    .date-day {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .date-month {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Analytics Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(0, 0, 0, 0.05);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 4px;
+      transition: width 1s ease-out;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Main Container -->
+  <main style="padding: var(--spacing-xl); min-height: 100vh;">
+    <div style="max-width: 1400px; margin: 0 auto;">
+      <!-- Header -->
+      <!-- Floating Header -->
+      <header class="app-header">
+        <div class="header-top">
+          <h1 class="app-title">2026 Events Calendar</h1>
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <button onclick="app.toggleTheme()" class="theme-toggle" title="Toggle Dark/Light Mode"
+              aria-label="Toggle theme">
+              <span class="theme-icon">🌙</span>
+            </button>
+            <button class="md-btn md-btn-filled desktop-add-btn" onclick="app.toggleAddEventForm()">
+              <span>➕ Add Event</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats Bar -->
+        <div id="stats-bar" style="display: flex; gap: var(--spacing-lg); overflow-x: auto; padding-bottom: 4px;"></div>
+
+        <!-- Controls & Navigation -->
+        <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+
+          <!-- View Switcher & Search -->
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--spacing-md);">
+            <div class="segmented-control">
+              <button id="calendar-view-btn" class="view-btn active" onclick="app.switchView('calendar')">
+                <span>📅</span> <span>Calendar</span>
+              </button>
+              <button id="list-view-btn" class="view-btn" onclick="app.switchView('list')">
+                <span>📋</span> <span>List</span>
+              </button>
+              <button id="dashboard-view-btn" class="view-btn" onclick="app.switchView('dashboard')">
+                <span>📊</span> <span>Dashboard</span>
+              </button>
+              <button id="analytics-view-btn" class="view-btn" onclick="app.switchView('analytics')">
+                <span>📈</span> <span>Analytics</span>
+              </button>
+            </div>
+
+            <div style="flex: 1; max-width: 400px; min-width: 200px;">
+              <input type="text" id="search-input" placeholder="Search events..." class="md-input"
+                oninput="app.applyFilters()" aria-label="Search events">
+            </div>
+          </div>
+
+          <!-- Filters & Sort -->
+          <div class="filters-row" style="display: flex; gap: var(--spacing-md); flex-wrap: wrap; align-items: center;">
+            <select id="month-filter" onchange="app.applyFilters()" class="md-input" style="width: auto;">
+              <option value="all">All Months</option>
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+
+            <select id="sort-select" onchange="app.applyFilters()" class="md-input" style="width: auto;">
+              <option value="date-asc">Date (Earliest)</option>
+              <option value="date-desc">Date (Latest)</option>
+              <option value="cost-desc">Cost (High-Low)</option>
+              <option value="priority-desc">Priority</option>
+            </select>
+
+            <div style="flex: 1;"></div>
+
+            <button class="md-btn md-btn-outlined" onclick="app.clearAllFilters()">Reset</button>
+            <button class="md-btn md-btn-tonal" onclick="app.exportToCSV()">Export</button>
+          </div>
+
+          <!-- Detailed Filters (Chips) -->
+          <div
+            style="display: flex; flex-wrap: wrap; gap: var(--spacing-lg); padding-top: var(--spacing-sm); border-top: 1px solid var(--glass-border);">
+            <!-- Type -->
+            <div style="display: flex; align-items: center; gap: var(--spacing-sm);">
+              <span
+                style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Type:</span>
+              <div class="md-chip active" data-filter="all" onclick="app.toggleFilter(this, 'type', 'all')">All</div>
+              <div class="md-chip" data-filter="indian" onclick="app.toggleFilter(this, 'type', 'indian')">India</div>
+              <div class="md-chip" data-filter="international"
+                onclick="app.toggleFilter(this, 'type', 'international')">Intl</div>
+              <div class="md-chip" data-filter="chamber" onclick="app.toggleFilter(this, 'type', 'chamber')">Chamber
+              </div>
+            </div>
+
+            <!-- Vertical -->
+            <div style="display: flex; align-items: center; gap: var(--spacing-sm);">
+              <span
+                style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Vertical:</span>
+              <div class="md-chip active" data-filter="all" onclick="app.toggleFilter(this, 'vertical', 'all')">All
+              </div>
+              <div class="md-chip" data-filter="solar" onclick="app.toggleFilter(this, 'vertical', 'solar')">Solar</div>
+              <div class="md-chip" data-filter="tech" onclick="app.toggleFilter(this, 'vertical', 'tech')">Tech</div>
+              <div class="md-chip" data-filter="energy" onclick="app.toggleFilter(this, 'vertical', 'energy')">Energy
+              </div>
+            </div>
+
+            <!-- Cost -->
+            <div style="display: flex; align-items: center; gap: var(--spacing-sm);">
+              <span
+                style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Cost:</span>
+              <div class="md-chip active" data-filter="all" onclick="app.toggleFilter(this, 'cost', 'all')">All</div>
+              <div class="md-chip" data-filter="free" onclick="app.toggleFilter(this, 'cost', 'free')">Free</div>
+              <div class="md-chip" data-filter="low" onclick="app.toggleFilter(this, 'cost', 'low')">$</div>
+              <div class="md-chip" data-filter="medium" onclick="app.toggleFilter(this, 'cost', 'medium')">$$</div>
+              <div class="md-chip" data-filter="high" onclick="app.toggleFilter(this, 'cost', 'high')">$$$</div>
+            </div>
+
+            <!-- Attendance Status -->
+            <div style="display: flex; align-items: center; gap: var(--spacing-sm);">
+              <span
+                style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Status:</span>
+              <div class="md-chip active" data-filter="all" onclick="app.toggleFilter(this, 'attendance', 'all')">All</div>
+              <div class="md-chip" data-filter="planning" onclick="app.toggleFilter(this, 'attendance', 'planning')">📋 Planning</div>
+              <div class="md-chip" data-filter="attending" onclick="app.toggleFilter(this, 'attendance', 'attending')">✅ Attending</div>
+              <div class="md-chip" data-filter="attended" onclick="app.toggleFilter(this, 'attendance', 'attended')">✔️ Attended</div>
+              <div class="md-chip" data-filter="hide-skipped" onclick="app.toggleFilter(this, 'attendance', 'hide-skipped')">❌ Hide Skipped</div>
+            </div>
+          </div>
+
+        </div>
+      </header>
+
+      <!-- Add Event Form Container - NOW A MODAL OVERLAY -->
+      <div id="add-event-form-container"
+        onclick="if(event.target === this) app.checkFormDirty(() => app.toggleAddEventForm())"
+        style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); z-index: 2500; overflow-y: auto; padding: var(--spacing-2xl);">
+      </div>
+
+      <!-- Mobile FAB -->
+      <button class="mobile-fab" onclick="app.toggleAddEventForm()">
+        <span>+</span>
+      </button>
+      <!-- Views -->
+      <div id="calendar-view" style="display: block;"></div>
+      <div id="list-view" style="display: none;"></div>
+      <div id="dashboard-view" style="display: none;"></div>
+      <div id="analytics-view" style="display: none;"></div>
+    </div>
+  </main>
+  <!-- Event Details Modal -->
+  <div id="event-modal" class="modal"></div>
+  <!-- Snackbar -->
+  <div id="snackbar" class="snackbar"></div>
+  <script> // ============================================
+    // SUPABASE CONFIGURATION
+    // ============================================
+    const SUPABASE_URL = 'https://qqdqrliboikhzobmgxcm.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_c74RfgzIuLgm39zJrwTKVQ_Y5iVoiKK';
+
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // ============================================
+    // APPLICATION STATE & CONFIGURATION
+    // ============================================
+    const app = {
+
+      // State
+      events: [],
+      currentView: 'calendar',
+      filters: {
+        type: 'all',
+        vertical: 'all',
+        cost: 'all',
+        attendance: 'all',
+        search: '',
+        month: 'all',
+        sort: 'date-asc'
+      },
+      currentEventId: null,
+      isEditMode: false,
+      darkMode: false,
+      formDirty: false,
+      formOpen: false,
+
+      // Constants
+      MONTH_NAMES: ["January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December"],
+      DAYS_IN_MONTH: [31,
+        28,
+        31,
+        30,
+        31,
+        30,
+        31,
+        31,
+        30,
+        31,
+        30,
+        31],
+      // 2026 is not a leap year
+      FIRST_DAY_OF_MONTH: [4,
+        0,
+        0,
+        3,
+        5,
+        1,
+        3,
+        6,
+        2,
+        4,
+        0,
+        2],
+      // 2026: Jan=Thu, Feb=Sun, Mar=Sun, Apr=Wed, May=Fri, Jun=Mon, Jul=Wed, Aug=Sat, Sep=Tue, Oct=Thu, Nov=Sun, Dec=Tue
+      STORAGE_KEY: 'calendarEvents2026',
+
+      // ============================================
+      // INITIALIZATION
+      // ============================================
+      async init() {
+        console.log('App initializing...');
+        await this.loadEvents();
+        this.setupRealtimeSubscription();
+        this.loadTheme();
+        this.initializeForm();
+        this.renderCurrentView();
+        this.updateStats();
+
+        // Close form when clicking outside
+        document.addEventListener('click', (e) => {
+          const formContainer = document.getElementById('add-event-form-container');
+          // Find the add button - using a more robust selector or checking the onclick attribute
+          const addBtn = document.querySelector('button[onclick="app.toggleAddEventForm()"]');
+
+          if (this.formOpen && formContainer && !formContainer.contains(e.target) && addBtn && !addBtn.contains(e.target)) {
+
+            this.checkFormDirty(() => {
+              if (this.formOpen) {
+                this.toggleAddEventForm();
+              }
+            });
+          }
+        });
+
+        console.log('App initialized successfully!');
+      },
+
+      // ============================================
+      // SEED DATA
+      // ============================================
+      async seedEvents() {
+        if (!confirm('This will add sample events to your database. Continue?')) return;
+
+        const events = [{
+          name: "World Future Energy Summit",
+          month: 1, day: 13, end_day: 15, year: 2026,
+          location: "Abu Dhabi",
+          cost: "Info Not Available",
+          type: "international",
+          verticals: ["energy"],
+          description: "The World Future Energy Summit is a global think tank, powered by global innovation, pioneering minds and groundbreaking insights.",
+          why_good: "The World Future Energy Summit is a valuable event to attend because it brings together global energy leaders, policymakers, innovators, and solution providers on one platform to shape the future of clean and sustainable energy. It offers direct exposure to cutting-edge technologies, policy trends, and real-world projects across renewables, energy efficiency, hydrogen, mobility, and climate tech—while enabling high-impact networking, partnerships, and business opportunities in the global energy transition ecosystem.",
+          value_added: "For us, the World Future Energy Summit adds value by providing direct access to global decision-makers, technology partners, and market opportunities in the clean energy and sustainability space. It helps us identify emerging trends, benchmark solutions, build strategic partnerships, and explore new business avenues, while strengthening our brand visibility and credibility within the international energy ecosystem—supporting both growth and long-term strategic positioning."
+        },
+        {
+          name: "International Petroleum Technology Conference (IPTC)",
+          month: 1, day: 13, end_day: 14, year: 2026,
+          location: "Dubai",
+          cost: "Paid - $1300",
+          type: "international",
+          verticals: ["energy"],
+          description: "Summit on AI and Digital Solutions for the Energy Industry",
+          why_good: "The International Petroleum Technology Conference (IPTC) is good to attend because it brings together global energy leaders, technology experts, and decision-makers to share practical insights, innovations, and best practices shaping the future of the energy industry. It offers exposure to cutting-edge technologies, digital transformation use cases, and sustainability initiatives, while enabling high-quality networking, collaboration opportunities, and a deeper understanding of industry challenges and solutions across the global energy value chain.",
+          value_added: "The International Petroleum Technology Conference (IPTC) offers substantial value as a premier global energy and technology forum where industry leaders, engineers, and innovators converge to share cutting-edge technical insights, best practices, and advanced solutions in the energy sector — including digital and AI-driven technologies for exploration, production, asset efficiency and decarbonisation. Attending IPTC enables high-value networking with decision-makers and potential clients from oil, gas, and energy companies worldwide, exposes us to emerging trends and practical applications that can inform our tech and AI solutions strategy, and positions the company as an active participant in shaping innovation and collaboration across the energy value chain."
+        },
+        {
+          name: "IFCCI Members’ Networking Breakfast",
+          month: 1, day: 13, year: 2026,
+          location: "Delhi",
+          cost: "Paid - Rs. 990",
+          type: "chamber",
+          verticals: [],
+          description: "Members’ Networking Breakfast to celebrate the spirit of the New Year with the \"GALETTE DES ROIS\".",
+          why_good: "The IFCCI Galette des Rois event is good because it provides a prestigious yet informal networking opportunity to engage with senior leaders from the Indo-French business, diplomatic, and corporate community. It helps strengthen relationships, spark meaningful conversations, and enhance visibility within the IFCCI ecosystem, all in a relaxed setting that encourages collaboration, trust-building, and long-term partnerships.",
+          value_added: "The IFCCI Galette des Rois event is worth attending as it offers a high-level, informal networking platform to connect with French and Indian business leaders, diplomats, and senior executives at the start of the year. The gathering strengthens cross-border relationships, brand visibility, and strategic conversations in a relaxed setting, making it ideal for building trust, exploring partnerships, and positioning the company within the Indo-French business ecosystem."
+        },
+        {
+          name: "India AI Impact Summit",
+          month: 2, day: 16, end_day: 20, year: 2026,
+          location: "Delhi",
+          cost: "Free",
+          type: "indian",
+          verticals: ["tech"],
+          description: "It brings together policymakers, industry leaders, researchers, startups, investors and global partners to showcase AI solutions, build cross-sector partnerships, and drive adoption of AI for inclusive economic growth, social good, safe & trusted AI, innovation and skill development."
+        },
+        {
+          name: "IFCCI Annual Dinner",
+          month: 1, day: 21, year: 2026,
+          location: "Mumbai",
+          cost: "Paid - Rs. 5500",
+          type: "chamber",
+          verticals: [],
+          description: "The Indo-French Chamber of Commerce and Industry (IFCCI), in partnership with the Consulate General of France in Mumbai is organising the IFCCI Annual Dinner in Mumbai.",
+          why_good: "The IFCCI Annual Dinner in Mumbai is a flagship networking event that brings together senior leaders, CXOs, policymakers, diplomats, and key stakeholders from the Indo-French business community. It offers a high-quality forum to build meaningful relationships, gain visibility within an influential ecosystem, and engage in strategic conversations in a premium, relationship-driven setting.",
+          value_added: "The event adds value by strengthening brand presence and credibility within the IFCCI network, enabling high-level connections and partnership opportunities, and supporting long-term business development across India-France corridors. It also helps position the company as an active and trusted participant in the Indo-French business landscape."
+        },
+        {
+          name: "Nasscom Technology & Leadership Forum",
+          month: 2, day: 24, end_day: 25, year: 2026,
+          location: "Mumbai",
+          cost: "Paid - Rs. 39,000",
+          type: "indian",
+          verticals: ["tech"],
+          description: "Now in its 34th edition, the nasscom Technology & Leadership Forum has, for over three decades, been India's premier platform at the intersection of technology, innovation, and leadership. This is covering the pillars - Innovation X: The Future of Everything, The Intelligent Leader, The Global Reorder, The Reinvented Enterprise.",
+          why_good: "This is a good event to attend. The reasons are - 1. Learn from Top Leaders & Experts 2. Stay Ahead on Emerging Tech 3. Unmatched Networking Opportunities 4. Strategic Business & Leadership Insights 5. Platform for Startups & Innovation 6. Influence & Global Perspective",
+          value_added: "The value to adds for us - 1. Strategic insights: Early visibility into AI, GenAI, cloud, and digital transformation trends shaping client demand 2. Enterprise connects: Direct access to CXOs, decision-makers, and potential enterprise customers 3. Partnership opportunities: Meet tech partners, startups, and ecosystem players for collaborations 4. Brand positioning: Presence at a NASSCOM flagship event boosts credibility and industry visibility 5. Business pipeline: Opens doors for leads, alliances, and future projects 6. Innovation exposure: Learn real-world use cases to refine offerings like AI-led solutions 7. Leadership learning: Gain perspectives on scaling, governance, and future-ready tech leadership 8. Talent branding: Visibility among senior tech professionals and future talent"
+        },
+        {
+          name: "India Energy Week",
+          month: 1, day: 27, end_day: 30, year: 2026,
+          location: "Goa",
+          cost: "Free",
+          type: "indian",
+          verticals: ["energy"],
+          description: "A major event focusing on the global energy transformation.",
+          why_good: "India Energy Week is a premier global energy platform that brings together energy leaders, policymakers, innovators, and solution providers to discuss the future of energy, sustainability, and energy security. It offers deep insights into policy direction, market trends, and emerging technologies across oil & gas, renewables, hydrogen, mobility, and digital energy, making it a must-attend forum for staying aligned with the evolving energy landscape.",
+          value_added: "The event adds value by enabling high-impact networking with decision-makers and global partners, uncovering business and collaboration opportunities, and enhancing brand visibility within the energy ecosystem. It helps organizations benchmark solutions, identify growth avenues, and position themselves strategically in India’s and the world’s energy transition journey."
+        },
+        {
+          name: "NASSCOM Digital Innovation Conclave",
+          month: 1, day: 28, year: 2026,
+          location: "Chennai",
+          cost: "Paid - Rs. 3,200",
+          type: "indian",
+          verticals: ["tech"],
+          description: "In a rapidly evolving digital era, the Conclave will bring together industry leaders, technology innovators, and policymakers to explore how Agentic AI, IoT, Cloud, Blockchain and Industry 5.0 are reshaping business models and enabling intelligent, resilient, and sustainable enterprises.",
+          why_good: "The NASSCOM Digital Innovation Conclave brings together industry leaders, innovators, and digital transformation experts to explore how emerging technologies like AI, IoT, data science, and cloud are reshaping business models and driving industry-wide transformation. It’s designed to help attendees understand practical strategies for digital adoption, learn from real-world use cases, and stay ahead in a rapidly evolving tech landscape by exchanging insights and best practices.",
+          value_added: "The conclave adds value by offering actionable insights into digital strategy and innovation, enabling networking with tech leaders and potential collaborators, and showcasing opportunities to brand and position your organization as a forward-thinking technology player. It supports building effective digital roadmaps that can enhance competitiveness, operational efficiency, and long-term growth in key sectors"
+        },
+        {
+          name: "CII Automotive AI Summit",
+          month: 1, day: 28, year: 2026,
+          location: "Chennai",
+          cost: "Paid - Rs. 4000",
+          type: "indian",
+          verticals: ["tech"],
+          description: "Automotive AI Summit - Artificial Intelligence is rapidly emerging as a key driver of innovation in the automotive sector, particularly in the evolving domain of Software-Defined Vehicles (SDVs). The integration of AI across the vehicle stack, from perception and decision-making to predictive maintenance and driver experience, is redefining how vehicles are designed, built and operated."
+        }
+        ];
+
+        let count = 0;
+
+        for (const event of events) {
+          const { error } = await supabaseClient.from('marketing_events').insert([event]);
+
+          if (error) {
+            console.error('Error adding event:', event.name, error);
+            this.showSnackbar(`Error adding ${event.name}`, 'error');
+          } else {
+            count++;
+          }
+        }
+
+        this.showSnackbar(`Successfully added ${count} events!`, 'success');
+        this.loadEvents(); // Refresh view
+      },
+
+      async clearAllEvents() {
+        if (!confirm('WARNING: This will delete ALL events from the database. Are you sure?')) return;
+
+        const { error } = await supabaseClient.from('marketing_events').delete().neq('id', '00000000-0000-0000-0000-000000000000'); // Delete all (neq is a hack for "all" if no where clause allowed)
+
+        if (error) {
+          // Try alternate delete all method if RLS allows
+          const { error: err2 } = await supabaseClient.from('marketing_events').delete().gte('year', 0);
+          if (err2) {
+            console.error('Error clearing events:', err2);
+            this.showSnackbar('Error clearing events', 'error');
+            return;
+          }
+        }
+
+        this.showSnackbar('All events deleted.', 'success');
+        this.loadEvents();
+      },
+
+      // ============================================
+      // DATA MANAGEMENT (SUPABASE)
+      // ============================================
+      async loadEvents() {
+        try {
+          const { data, error } = await supabaseClient.from('marketing_events').select('*').order('created_at', { ascending: false });
+
+          if (error) throw error;
+
+          if (data) {
+            this.events = data;
+            this.renderCurrentView();
+            this.updateStats();
+          }
+        } catch (error) {
+          console.error('Error loading events:', error);
+          this.showSnackbar('Error loading events from database', 'error');
+        }
+      },
+
+      setupRealtimeSubscription() {
+        supabaseClient.channel('marketing_events_channel').on('postgres_changes', { event: '*', schema: 'public', table: 'marketing_events' }, (payload) => {
+          console.log('Real-time change received!', payload);
+          this.handleRealtimeUpdate(payload);
+        }).subscribe();
+      },
+
+      handleRealtimeUpdate(payload) {
+        const { eventType, new: newRecord, old: oldRecord } = payload;
+
+        if (eventType === 'INSERT') {
+          this.events.push(newRecord);
+          this.showSnackbar('New event added by team member!');
+        } else if (eventType === 'UPDATE') {
+          const index = this.events.findIndex(e => e.id === newRecord.id);
+          if (index !== -1) {
+            this.events[index] = newRecord;
+            this.showSnackbar('Event updated by team member!');
+          }
+        } else if (eventType === 'DELETE') {
+          this.events = this.events.filter(e => e.id !== oldRecord.id);
+          this.showSnackbar('Event deleted by team member!');
+        }
+
+        this.renderCurrentView();
+        this.updateStats();
+      },
+
+      // ============================================
+      // VIEW MANAGEMENT
+      // ============================================
+      switchView(view) {
+        if (this.currentView === view) return;
+
+        // Check if form is dirty before switching
+        this.checkFormDirty(() => {
+          const oldView = this.currentView;
+          const oldViewEl = document.getElementById(`${oldView}-view`);
+          const newViewEl = document.getElementById(`${view}-view`);
+
+          // Update button states
+          ['calendar', 'list', 'dashboard', 'analytics'].forEach(v => {
+            const btn = document.getElementById(`${v}-view-btn`);
+            if (btn) {
+              // Use new class names
+              btn.className = v === view ? 'view-btn active' : 'view-btn';
+            }
+          });
+
+          // Transition Out
+          if (oldViewEl && oldViewEl.style.display !== 'none') {
+            oldViewEl.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+            oldViewEl.style.opacity = '0';
+            oldViewEl.style.transform = 'translateY(10px)';
+
+            setTimeout(() => {
+              oldViewEl.style.display = 'none';
+              oldViewEl.style.opacity = '';
+              oldViewEl.style.transform = '';
+              oldViewEl.style.transition = '';
+
+              this.currentView = view;
+              this.renderCurrentView();
+
+              // Transition In
+              if (newViewEl) {
+                newViewEl.style.display = 'block';
+                newViewEl.style.opacity = '0';
+                newViewEl.style.transform = 'translateY(10px)';
+                newViewEl.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+
+                // Force reflow
+                void newViewEl.offsetWidth;
+
+                newViewEl.style.opacity = '1';
+                newViewEl.style.transform = 'translateY(0)';
+
+                setTimeout(() => {
+                  newViewEl.style.transition = '';
+                  newViewEl.style.opacity = '';
+                  newViewEl.style.transform = '';
+                }, 300);
+              }
+            }, 200);
+          } else {
+            // No old view or first load
+            this.currentView = view;
+            ['calendar', 'list', 'dashboard', 'analytics'].forEach(v => {
+              const el = document.getElementById(`${v}-view`);
+              if (el) el.style.display = 'none';
+            });
+            if (newViewEl) newViewEl.style.display = 'block';
+            this.renderCurrentView();
+          }
+        });
+      },
+
+      renderCurrentView() {
+        switch (this.currentView) {
+          case 'calendar':
+            this.renderCalendar();
+            break;
+          case 'list':
+            this.renderList();
+            break;
+          case 'dashboard':
+            this.renderDashboard();
+            break;
+          case 'analytics':
+            this.renderAnalytics();
+            break;
+        }
+        this.updateStats(); // Update stats bar visibility based on current view
+      },
+
+      // ============================================
+      // FILTERING & SORTING
+      // ============================================
+      toggleFilter(element, category, value) {
+        const siblings = element.parentElement.querySelectorAll('.md-chip');
+        siblings.forEach(chip => chip.classList.remove('active'));
+        element.classList.add('active');
+        this.filters[category] = value;
+        this.applyFilters();
+      },
+
+      applyFilters() {
+        this.filters.search = document.getElementById('search-input').value.toLowerCase();
+        this.filters.month = document.getElementById('month-filter').value;
+        this.filters.sort = document.getElementById('sort-select').value;
+        this.renderCurrentView();
+      },
+
+      clearAllFilters() {
+        // Reset all filters to default
+        this.filters = {
+          type: 'all',
+          vertical: 'all',
+          cost: 'all',
+          attendance: 'all',
+          search: '',
+          month: 'all',
+          sort: 'date-asc'
+        };
+
+        // Reset UI elements
+        document.getElementById('search-input').value = '';
+        document.getElementById('month-filter').value = 'all';
+        document.getElementById('sort-select').value = 'date-asc';
+
+        // Reset filter chips
+        document.querySelectorAll('.md-chip').forEach(chip => {
+          chip.classList.remove('active');
+          if (chip.getAttribute('data-filter') === 'all') {
+            chip.classList.add('active');
+          }
+        });
+
+        this.renderCurrentView();
+        this.showSnackbar('All filters cleared!', 'success');
+      },
+
+      filterEvents(events) {
+        return events.filter(event => {
+          // Type filter
+          if (this.filters.type !== 'all') {
+            const chamberTypes = ['ifcci', 'iacc', 'cii', 'nasscom', 'assocham', 'et-now'];
+            if (this.filters.type === 'chamber') {
+              if (!chamberTypes.includes(event.type)) return false;
+            } else {
+              if (event.type !== this.filters.type) return false;
+            }
+          }
+
+          // Vertical filter
+          if (this.filters.vertical !== 'all') {
+            if (!event.verticals || !event.verticals.includes(this.filters.vertical)) return false;
+          }
+
+          // Cost filter
+          if (this.filters.cost !== 'all') {
+            const costCat = this.getCostCategory(event);
+            if (costCat !== this.filters.cost) return false;
+          }
+
+          // Attendance status filter
+          if (this.filters.attendance !== 'all') {
+            if (this.filters.attendance === 'hide-skipped') {
+              // Hide skipped events - show everything except skipped
+              if (event.attendance_status === 'skipped') return false;
+            } else {
+              // Show only specific status
+              if (event.attendance_status !== this.filters.attendance) return false;
+            }
+          }
+
+          // Month filter
+          if (this.filters.month !== 'all') {
+            if (event.month !== parseInt(this.filters.month)) return false;
+          }
+
+          // Search filter
+          if (this.filters.search) {
+            const searchText = `${event.name} ${event.description} ${event.location}`.toLowerCase();
+            if (!searchText.includes(this.filters.search)) return false;
+          }
+
+          return true;
+        });
+      },
+
+      sortEvents(events) {
+        const sorted = [...events];
+        const sortFn = this.filters.sort;
+
+        switch (sortFn) {
+          case 'date-asc':
+            sorted.sort((a, b) => a.month !== b.month ? a.month - b.month : a.day - b.day);
+            break;
+          case 'date-desc':
+            sorted.sort((a, b) => a.month !== b.month ? b.month - a.month : b.day - a.day);
+            break;
+          case 'name-asc':
+            sorted.sort((a, b) => a.name.localeCompare(b.name));
+            break;
+          case 'name-desc':
+            sorted.sort((a, b) => b.name.localeCompare(a.name));
+            break;
+          case 'cost-asc':
+            sorted.sort((a, b) => this.parseCost(a.cost) - this.parseCost(b.cost));
+            break;
+          case 'cost-desc':
+            sorted.sort((a, b) => this.parseCost(b.cost) - this.parseCost(a.cost));
+            break;
+          case 'priority-desc':
+            sorted.sort((a, b) => (b.priority || 3) - (a.priority || 3));
+            break;
+          case 'roi-desc':
+            sorted.sort((a, b) => (b.roi_score || 0) - (a.roi_score || 0));
+            break;
+        }
+        return sorted;
+      },
+
+      // ============================================
+      // UTILITY FUNCTIONS
+      // ============================================
+      parseCost(costString) {
+        if (!costString) return 0;
+        const cleaned = costString.replace(/[^\d.]/g, '');
+        return parseFloat(cleaned) || 0;
+      },
+
+      getCostCategory(event) {
+        if (event.pricing === 'free') return 'free';
+        if (event.pricing !== 'paid') return 'unknown';
+        const cost = this.parseCost(event.cost);
+        if (cost === 0) return 'unknown';
+        if (cost < 5000) return 'low';
+        if (cost <= 20000) return 'medium';
+        return 'high';
+      },
+
+      getEventColor(type) {
+        if (type === 'indian') return '#F59E0B';
+        if (type === 'international') return '#3B82F6';
+        return '#22C55E';
+      },
+
+      getEventTypeLabel(type) {
+        const labels = {
+          'indian': '🟠 India',
+          'international': '🔵 International',
+          'ifcci': '🟢 IFCCI',
+          'iacc': '🟢 IACC',
+          'cii': '🟢 CII',
+          'nasscom': '🟢 NASSCOM',
+          'assocham': '🟢 ASSOCHAM',
+          'et-now': '🟢 ET Now'
+        };
+        return labels[type] || type;
+      },
+
+      getVerticalBadges(verticals) {
+        if (!verticals || verticals.length === 0) return '';
+        const badges = verticals.map(v => {
+          if (v === 'solar') return '<span class="vertical-badge vertical-solar">☀️ Solar</span>';
+          if (v === 'tech') return '<span class="vertical-badge vertical-tech">💻 Tech</span>';
+          if (v === 'energy') return '<span class="vertical-badge vertical-energy">⚡ Energy</span>';
+          return '';
+        });
+        return badges.join(' ');
+      },
+
+      getStatusBadge(status) {
+        const map = {
+          'planning': '<span class="status-badge status-planning">📋 Planning</span>',
+          'attending': '<span class="status-badge status-attending">✅ Attending</span>',
+          'attended': '<span class="status-badge status-attended">✔️ Attended</span>',
+          'skipped': '<span class="status-badge status-skipped">❌ Skipped</span>'
+        };
+        return map[status] || '';
+      },
+
+      getPriorityBadge(priority) {
+        const p = priority || 2; // Default to Medium
+        const labels = {
+          3: '🔴 High',
+          2: '🟡 Medium',
+          1: '🟢 Low'
+        };
+        return `<span class="priority-badge priority-${p}">${labels[p] || labels[2]}</span>`;
+      },
+
+      showSnackbar(message, type = 'success') {
+        const snackbar = document.getElementById('snackbar');
+        snackbar.textContent = message;
+        snackbar.className = `snackbar ${type} show`;
+        setTimeout(() => {
+          snackbar.className = 'snackbar';
+        }, 3000);
+      },
+
+      // ============================================
+      // STATS & ANALYTICS
+      // ============================================
+      updateStats() {
+        // Stats bar is now removed for a cleaner, minimalist design.
+        // The Dashboard and Analytics views have their own "At a Glance" sections.
+        const statsBar = document.getElementById('stats-bar');
+        statsBar.style.display = 'none';
+      },
+
+      // ============================================
+      // RENDERING METHODS
+      // ============================================
+      renderCalendar() {
+        const container = document.getElementById('calendar-view');
+        const filtered = this.filterEvents(this.events);
+        const sorted = this.sortEvents(filtered);
+
+        let html = '';
+
+        for (let m = 0; m < 12; m++) {
+          const monthEvents = sorted.filter(e => e.month === m + 1);
+          if (this.filters.month !== 'all' && parseInt(this.filters.month) !== m + 1) continue;
+
+          html += `<div class="month-container"><div class="month-title">${this.MONTH_NAMES[m]}</div><div class="calendar-grid">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => `<div class="day-header">${day}</div>`).join('')
+            }`;
+
+          // Empty days before month starts
+          for (let i = 0; i < this.FIRST_DAY_OF_MONTH[m]; i++) {
+            html += '<div class="calendar-day empty-day"></div>';
+          }
+
+          // Days of month
+          for (let d = 1; d <= this.DAYS_IN_MONTH[m]; d++) {
+            const dayEvents = monthEvents.filter(e => d >= e.day && d <= (e.end_day || e.day));
+            const eventClass = dayEvents.length > 0 ? (dayEvents[0].type === 'indian' ? 'has-indian-event' : dayEvents[0].type === 'international' ? 'has-international-event' : 'has-chamber-event') : '';
+
+            html += `<div class="calendar-day ${eventClass}" onclick="app.showDayEvents(${m + 1}, ${d})"><div style="font-weight: 500; color: var(--md-sys-color-on-surface); margin-bottom: 4px;">${d}</div>${dayEvents.map(evt => `<div style="background: ${this.getEventColor(evt.type)}; color: white; padding: 4px 8px; border-radius: 6px; font-size: 11px; margin-bottom: 4px; cursor: pointer; font-weight: 500;" onclick="event.stopPropagation(); app.showEventDetails('${evt.id}')">${evt.name.substring(0, 15)}${evt.name.length > 15 ? '...' : ''}</div>`).join('')
+              }</div>`;
+          }
+
+          html += '</div></div>';
+        }
+
+        container.innerHTML = html || '<p style="color: var(--text-muted); text-align: center; padding: var(--spacing-2xl);">No events found</p>';
+      },
+
+      renderList() {
+        const container = document.getElementById('list-view');
+        const filtered = this.filterEvents(this.events);
+        const sorted = this.sortEvents(filtered);
+
+        if (sorted.length === 0) {
+          container.innerHTML = '<div class="md-card" style="text-align: center; padding: var(--spacing-2xl);"><p>No events found</p></div>';
+          return;
+        }
+
+        const html = sorted.map((event, index) => {
+          const typeClass = event.type === 'indian' ? 'indian-event' : event.type === 'international' ? 'international-event' : 'chamber-event';
+          return `<div class="list-item ${typeClass}" onclick="app.showEventDetails('${event.id}')" style="animation: slideUp 0.4s ease-out backwards; animation-delay: ${index * 0.05}s;">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--spacing-md); flex-wrap: wrap; gap: var(--spacing-md);">
+                  <div>
+                    <h3 style="font-size: 20px; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface);">${event.name}</h3>
+                    <div style="color: var(--md-sys-color-on-surface-variant); font-size: 14px; margin-bottom: var(--spacing-sm);">
+                      📅 ${this.MONTH_NAMES[event.month - 1]} ${event.day} ${event.end_day ? `- ${event.end_day}` : ''}, 2026 • 📍 ${event.location}
+                    </div>
+                    <div style="margin-bottom: var(--spacing-sm);">${this.getVerticalBadges(event.verticals)}</div>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: var(--spacing-sm); align-items: flex-end;">
+                    ${this.getPriorityBadge(event.priority)}
+                    ${this.getStatusBadge(event.attendance_status)}
+                    ${event.pricing === 'free' ? '<span class="vertical-badge" style="background: #10B981; color: white;">🆓 Free</span>' : event.cost ? `<span class="vertical-badge" style="background: #6366F1; color: white;">${event.cost}</span>` : ''}
+                  </div>
+                </div>
+                ${event.description ? `<p style="color: var(--md-sys-color-on-surface-variant); font-size: 14px; line-height: 1.6;">${event.description.substring(0, 150)}${event.description.length > 150 ? '...' : ''}</p>` : ''}
+              </div>`;
+        }).join('');
+
+        container.innerHTML = html;
+      },
+
+      renderDashboard() {
+        const container = document.getElementById('dashboard-view');
+        const filtered = this.filterEvents(this.events);
+        const sorted = this.sortEvents(filtered);
+
+        if (sorted.length === 0) {
+          container.innerHTML = '<div class="md-card" style="text-align: center; padding: var(--spacing-2xl);"><p>No events found</p></div>';
+          return;
+        }
+
+        // Calculate At a Glance Metrics
+        const nextEvent = sorted.find(e => {
+          const today = new Date(); // In real app, use 2026 date
+          // For 2026 demo, just take the first one
+          return true;
+        }) || sorted[0];
+
+        const totalBudget = this.events.reduce((sum, e) => sum + (e.budget_allocated || 0), 0);
+        const totalSpent = this.events.reduce((sum, e) => sum + (e.actual_cost || 0), 0);
+        const remainingBudget = totalBudget - totalSpent;
+
+        const html = `
+          <div style="max-width: 1000px; margin: 0 auto;">
+            <!-- At a Glance -->
+            <h2 style="font-size: 24px; font-weight: 400; margin-bottom: var(--spacing-lg); font-family: 'Roboto Flex', sans-serif;">At a Glance</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--spacing-lg); margin-bottom: var(--spacing-2xl);">
+              
+              <div class="stat-card-minimal">
+                <div class="stat-label-minimal">Next Event</div>
+                <div style="font-size: 18px; font-weight: 600; color: var(--primary); margin-bottom: 4px;">${nextEvent.name}</div>
+                <div style="font-size: 14px; color: var(--text-muted);">${this.MONTH_NAMES[nextEvent.month - 1]} ${nextEvent.day}, ${nextEvent.location}</div>
+              </div>
+
+              <div class="stat-card-minimal">
+                <div class="stat-label-minimal">Total Budget</div>
+                <div class="stat-value-big">₹${(totalBudget / 100000).toFixed(1)}L</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Allocated for 2026</div>
+              </div>
+
+              <div class="stat-card-minimal">
+                <div class="stat-label-minimal">Remaining</div>
+                <div class="stat-value-big" style="color: ${remainingBudget < 0 ? 'var(--md-sys-color-error)' : 'var(--md-sys-color-primary)'}">₹${(remainingBudget / 100000).toFixed(1)}L</div>
+                <div style="font-size: 12px; color: var(--text-muted);">${Math.round((remainingBudget / totalBudget) * 100)}% available</div>
+              </div>
+            </div>
+
+            <!-- Upcoming Events List -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+              <h2 style="font-size: 24px; font-weight: 400; font-family: 'Roboto Flex', sans-serif;">Upcoming Events</h2>
+              <button class="md-btn md-btn-text" onclick="app.switchView('list')">View All</button>
+            </div>
+
+            <div>
+              ${sorted.slice(0, 5).map(event => `
+                <div class="upcoming-event-card" onclick="app.showEventDetails('${event.id}')">
+                  <div class="date-badge-minimal">
+                    <span class="date-day">${event.day}</span>
+                    <span class="date-month">${this.MONTH_NAMES[event.month - 1].substring(0, 3)}</span>
+                  </div>
+                  <div style="flex: 1;">
+                    <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 4px; color: var(--md-sys-color-on-surface);">${event.name}</h3>
+                    <div style="font-size: 14px; color: var(--text-muted);">📍 ${event.location} • ${this.getEventTypeLabel(event.type)}</div>
+                  </div>
+                  <div style="text-align: right;">
+                    ${this.getStatusBadge(event.attendance_status)}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+
+        container.innerHTML = html;
+      },
+
+      renderAnalytics() {
+        const container = document.getElementById('analytics-view');
+
+        // Calculate analytics
+        const totalEvents = this.events.length;
+        const byVertical = {
+          solar: this.events.filter(e => e.verticals?.includes('solar')).length,
+          tech: this.events.filter(e => e.verticals?.includes('tech')).length,
+          energy: this.events.filter(e => e.verticals?.includes('energy')).length
+        };
+        const byStatus = {
+          planning: this.events.filter(e => e.attendance_status === 'planning').length,
+          attending: this.events.filter(e => e.attendance_status === 'attending').length,
+          attended: this.events.filter(e => e.attendance_status === 'attended').length,
+          skipped: this.events.filter(e => e.attendance_status === 'skipped').length
+        };
+        const byType = {
+          indian: this.events.filter(e => e.type === 'indian').length,
+          international: this.events.filter(e => e.type === 'international').length,
+          chamber: this.events.filter(e => ['ifcci', 'iacc', 'cii', 'nasscom', 'assocham', 'et-now'].includes(e.type)).length
+        };
+
+        const totalBudget = this.events.reduce((sum, e) => sum + (e.budget_allocated || 0), 0);
+        const totalSpent = this.events.reduce((sum, e) => sum + (e.actual_cost || 0), 0);
+        const budgetUtilizedPercent = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
+
+        const totalContacts = this.events.reduce((sum, e) => sum + (e.contacts_made || 0), 0);
+        const totalLeads = this.events.reduce((sum, e) => sum + (e.leads_generated || 0), 0);
+        const avgROI = totalEvents > 0 ? (this.events.reduce((sum, e) => sum + (e.roi_score || 0), 0) / totalEvents).toFixed(1) : 0;
+
+        const html = `
+          <div style="max-width: 1000px; margin: 0 auto;">
+            <h2 style="font-size: 28px; font-weight: 400; margin-bottom: var(--spacing-xl); font-family: 'Roboto Flex', sans-serif;">Analytics Overview</h2>
+            
+            <!-- Budget Section -->
+            <div class="stat-card-minimal" style="margin-bottom: var(--spacing-xl);">
+              <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--spacing-md);">
+                <div>
+                  <div class="stat-label-minimal">Budget Utilization</div>
+                  <div class="stat-value-big">₹${(totalSpent / 100000).toFixed(2)}L <span style="font-size: 16px; color: var(--text-muted); font-weight: 400;">/ ₹${(totalBudget / 100000).toFixed(2)}L</span></div>
+                </div>
+                <div style="font-size: 24px; font-weight: 700; color: var(--primary);">${Math.round(budgetUtilizedPercent)}%</div>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: ${Math.min(budgetUtilizedPercent, 100)}%;"></div>
+              </div>
+            </div>
+
+            <!-- Key Metrics Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-lg); margin-bottom: var(--spacing-2xl);">
+              <div class="stat-card-minimal">
+                <div class="stat-label-minimal">Avg ROI Score</div>
+                <div class="stat-value-big" style="color: var(--secondary);">${avgROI}</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Target: 8.0+</div>
+              </div>
+              <div class="stat-card-minimal">
+                <div class="stat-label-minimal">Total Leads</div>
+                <div class="stat-value-big" style="color: var(--tertiary);">${totalLeads}</div>
+                <div style="font-size: 12px; color: var(--text-muted);">From ${totalEvents} events</div>
+              </div>
+              <div class="stat-card-minimal">
+                <div class="stat-label-minimal">Conversion</div>
+                <div class="stat-value-big">${totalContacts > 0 ? Math.round((totalLeads / totalContacts) * 100) : 0}%</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Leads / Contacts</div>
+              </div>
+            </div>
+
+            <!-- Distribution Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--spacing-lg);">
+              
+              <!-- By Vertical -->
+              <div class="md-card" style="padding: var(--spacing-lg);">
+                <h3 style="font-size: 18px; font-weight: 500; margin-bottom: var(--spacing-lg);">Events by Vertical</h3>
+                <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>☀️ Solar</span>
+                    <span style="font-weight: 600;">${byVertical.solar}</span>
+                  </div>
+                  <div class="progress-track" style="margin-top: 0; height: 4px;">
+                    <div class="progress-fill" style="width: ${(byVertical.solar / totalEvents) * 100}%; background: #F59E0B;"></div>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                    <span>💻 Tech</span>
+                    <span style="font-weight: 600;">${byVertical.tech}</span>
+                  </div>
+                  <div class="progress-track" style="margin-top: 0; height: 4px;">
+                    <div class="progress-fill" style="width: ${(byVertical.tech / totalEvents) * 100}%; background: #3B82F6;"></div>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                    <span>⚡ Energy</span>
+                    <span style="font-weight: 600;">${byVertical.energy}</span>
+                  </div>
+                  <div class="progress-track" style="margin-top: 0; height: 4px;">
+                    <div class="progress-fill" style="width: ${(byVertical.energy / totalEvents) * 100}%; background: #10B981;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- By Type -->
+              <div class="md-card" style="padding: var(--spacing-lg);">
+                <h3 style="font-size: 18px; font-weight: 500; margin-bottom: var(--spacing-lg);">Events by Type</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: var(--spacing-md);">
+                  <div style="flex: 1; min-width: 100px; text-align: center; padding: var(--spacing-md); background: rgba(0,0,0,0.03); border-radius: var(--radius-md);">
+                    <div style="font-size: 24px; margin-bottom: 4px;">🟠</div>
+                    <div style="font-weight: 600;">${byType.indian}</div>
+                    <div style="font-size: 12px; color: var(--text-muted);">India</div>
+                  </div>
+                  <div style="flex: 1; min-width: 100px; text-align: center; padding: var(--spacing-md); background: rgba(0,0,0,0.03); border-radius: var(--radius-md);">
+                    <div style="font-size: 24px; margin-bottom: 4px;">🔵</div>
+                    <div style="font-weight: 600;">${byType.international}</div>
+                    <div style="font-size: 12px; color: var(--text-muted);">Intl</div>
+                  </div>
+                  <div style="flex: 1; min-width: 100px; text-align: center; padding: var(--spacing-md); background: rgba(0,0,0,0.03); border-radius: var(--radius-md);">
+                    <div style="font-size: 24px; margin-bottom: 4px;">🟢</div>
+                    <div style="font-weight: 600;">${byType.chamber}</div>
+                    <div style="font-size: 12px; color: var(--text-muted);">Chamber</div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>`;
+
+        container.innerHTML = html;
+      },
+
+      // ============================================
+      // FORM MANAGEMENT
+      // ============================================
+      toggleAddEventForm(editEvent = null) {
+        const container = document.getElementById('add-event-form-container');
+        if (container.style.display === 'none') {
+          container.style.display = 'block';
+          this.formOpen = true;
+          this.formDirty = false;
+          this.renderAddEventForm(editEvent);
+        } else {
+          container.style.display = 'none';
+          this.formOpen = false;
+          this.formDirty = false;
+        }
+      },
+
+      openEditForm(eventId) {
+        console.log('Opening edit form for event:', eventId);
+        const event = this.events.find(e => e.id === eventId);
+        if (!event) {
+          console.error('Event not found for ID:', eventId, 'Available events:', this.events.map(e => e.id));
+          this.showSnackbar('Event not found', 'error');
+          return;
+        }
+        console.log('Event found:', event);
+        this.closeModal();
+        const container = document.getElementById('add-event-form-container');
+        container.style.display = 'block';
+        this.formOpen = true;
+        this.formDirty = false;
+        this.renderAddEventForm(event);
+        // Scroll to top of page where form is
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        this.showSnackbar('Editing: ' + event.name, 'success');
+      },
+
+      initializeForm() {
+        const container = document.getElementById('add-event-form-container');
+        container.innerHTML = '';
+      },
+
+      renderAddEventForm(editEvent = null) {
+        const container = document.getElementById('add-event-form-container');
+        const isEdit = editEvent !== null;
+
+        console.log('renderAddEventForm called, isEdit:', isEdit, 'editEvent:', editEvent);
+
+        container.innerHTML = `<div class="md-card-elevated" style="padding: var(--spacing-xl); max-width: 900px; margin: var(--spacing-2xl) auto; background: var(--glass-bg); border: 1px solid var(--glass-border); position: relative; color: var(--text-main);">
+              <button onclick="app.toggleAddEventForm()" class="md-btn md-btn-text" style="position: absolute; top: var(--spacing-md); right: var(--spacing-md); font-size: 24px; padding: 8px; z-index: 10; color: var(--text-main);">✕</button>
+              <h2 style="font-size: 24px; font-weight: 400; margin-bottom: var(--spacing-xl); font-family: 'Roboto Flex', sans-serif; color: var(--text-main);">${isEdit ? '✏️ Edit Event' : '➕ Add New Event'}</h2>
+              <form id="event-form" style="display: grid; gap: var(--spacing-lg);">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                  <div>
+                    <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Month *</label>
+                    <select id="event-month" required class="md-input">
+                      ${this.MONTH_NAMES.map((m, i) => `<option value="${i + 1}" ${editEvent && editEvent.month === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Start Day *</label>
+                    <input type="number" id="event-day" min="1" max="31" value="${editEvent ? editEvent.day : ''}" required class="md-input">
+                  </div>
+                  <div>
+                    <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">End Day</label>
+                    <input type="number" id="event-end-day" min="1" max="31" value="${editEvent ? editEvent.end_day || '' : ''}" class="md-input">
+                  </div>
+                </div>
+                <div>
+                  <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Event Name *</label>
+                  <input type="text" id="event-name" value="${editEvent ? editEvent.name : ''}" required class="md-input" placeholder="Enter event name">
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                  <div>
+                    <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Event Type *</label>
+                    <select id="event-type" required class="md-input">
+                      <option value="indian" ${editEvent && editEvent.type === 'indian' ? 'selected' : ''}>🟠 India Event</option>
+                      <option value="international" ${editEvent && editEvent.type === 'international' ? 'selected' : ''}>🔵 International Event</option>
+                      <option value="ifcci" ${editEvent && editEvent.type === 'ifcci' ? 'selected' : ''}>🟢 IFCCI</option>
+                      <option value="iacc" ${editEvent && editEvent.type === 'iacc' ? 'selected' : ''}>🟢 IACC</option>
+                      <option value="cii" ${editEvent && editEvent.type === 'cii' ? 'selected' : ''}>🟢 CII</option>
+                      <option value="nasscom" ${editEvent && editEvent.type === 'nasscom' ? 'selected' : ''}>🟢 NASSCOM</option>
+                      <option value="assocham" ${editEvent && editEvent.type === 'assocham' ? 'selected' : ''}>🟢 ASSOCHAM</option>
+                      <option value="et-now" ${editEvent && editEvent.type === 'et-now' ? 'selected' : ''}>🟢 ET Now</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Location *</label>
+                    <input type="text" id="event-location" value="${editEvent ? editEvent.location : ''}" required class="md-input" placeholder="City, Country">
+                  </div>
+                </div>
+                <div>
+                  <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Verticals * (Select at least one)</label>
+                  <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap;">
+                    <label style="display: flex; align-items: center; gap: var(--spacing-sm); cursor: pointer;"><input type="checkbox" id="vertical-solar" value="solar" ${editEvent && editEvent.verticals?.includes('solar') ? 'checked' : ''}><span>☀️ Solar</span></label>
+                    <label style="display: flex; align-items: center; gap: var(--spacing-sm); cursor: pointer;"><input type="checkbox" id="vertical-tech" value="tech" ${editEvent && editEvent.verticals?.includes('tech') ? 'checked' : ''}><span>💻 Tech</span></label>
+                    <label style="display: flex; align-items: center; gap: var(--spacing-sm); cursor: pointer;"><input type="checkbox" id="vertical-energy" value="energy" ${editEvent && editEvent.verticals?.includes('energy') ? 'checked' : ''}><span>⚡ Energy</span></label>
+                  </div>
+                </div>
+                <div>
+                  <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Description</label>
+                  <textarea id="event-description" rows="3" class="md-input" placeholder="Event description">${editEvent ? editEvent.description || '' : ''}</textarea>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                  <div>
+                    <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Pricing *</label>
+                    <select id="event-pricing" required class="md-input">
+                      <option value="free" ${editEvent && editEvent.pricing === 'free' ? 'selected' : ''}>🆓 Free</option>
+                      <option value="paid" ${editEvent && editEvent.pricing === 'paid' ? 'selected' : ''}>💰 Paid</option>
+                      <option value="unknown" ${editEvent && editEvent.pricing === 'unknown' ? 'selected' : ''}>❓ Unknown</option>
+                      <option value="not-available" ${editEvent && editEvent.pricing === 'not-available' ? 'selected' : ''}>Not Available</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Cost (if paid)</label>
+                    <input type="text" id="event-cost" value="${editEvent ? editEvent.cost || '' : ''}" class="md-input" placeholder="e.g., ₹5000 or $100">
+                  </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                  <div>
+                    <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Priority *</label>
+                    <select id="event-priority" required class="md-input">
+                      <option value="3" ${editEvent && editEvent.priority === 3 ? 'selected' : ''}>🔴 High</option>
+                      <option value="2" ${editEvent && editEvent.priority === 2 ? 'selected' : ''}>🟡 Medium</option>
+                      <option value="1" ${editEvent && editEvent.priority === 1 ? 'selected' : ''}>🟢 Low</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Attendance Status *</label>
+                    <select id="event-status" required class="md-input">
+                      <option value="planning" ${editEvent && editEvent.attendance_status === 'planning' ? 'selected' : ''}>📋 Planning to Attend</option>
+                      <option value="attending" ${editEvent && editEvent.attendance_status === 'attending' ? 'selected' : ''}>✅ Confirmed Attendance</option>
+                      <option value="attended" ${editEvent && editEvent.attendance_status === 'attended' ? 'selected' : ''}>✔️ Attended</option>
+                      <option value="skipped" ${editEvent && editEvent.attendance_status === 'skipped' ? 'selected' : ''}>❌ Skipped/Declined</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Website URL</label>
+                  <input type="url" id="event-website" value="${editEvent ? editEvent.website || '' : ''}" class="md-input" placeholder="https://example.com">
+                </div>
+
+                <div>
+                  <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Personal Notes</label>
+                  <textarea id="event-notes" rows="2" class="md-input" placeholder="Your notes about this event">${editEvent ? editEvent.notes || '' : ''}</textarea>
+                </div>
+                
+                <!-- Phase 2 Fields -->
+                <div style="border-top: 2px solid var(--md-sys-color-primary); padding-top: var(--spacing-lg); margin-top: var(--spacing-lg);">
+                  <h3 style="font-size: 18px; font-weight: 500; margin-bottom: var(--spacing-md); color: var(--md-sys-color-primary);">Budget & ROI Tracking (Phase 2)</h3>
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                    <div>
+                      <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Budget Allocated (₹)</label>
+                      <input type="number" id="event-budget" value="${editEvent ? editEvent.budget_allocated || '' : ''}" class="md-input" placeholder="0">
+                    </div>
+                    <div>
+                      <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Actual Cost (₹)</label>
+                      <input type="number" id="event-actual-cost" value="${editEvent ? editEvent.actual_cost || '' : ''}" class="md-input" placeholder="0">
+                    </div>
+                    <div>
+                      <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">ROI Score (1-10)</label>
+                      <input type="number" id="event-roi" min="0" max="10" value="${editEvent ? editEvent.roi_score || '' : ''}" class="md-input" placeholder="0">
+                    </div>
+                  </div>
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md); margin-top: var(--spacing-md);">
+                    <div>
+                      <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Contacts Made</label>
+                      <input type="number" id="event-contacts" value="${editEvent ? editEvent.contacts_made || '' : ''}" class="md-input" placeholder="0">
+                    </div>
+                    <div>
+                      <label style="display: block; font-weight: 500; margin-bottom: var(--spacing-sm); color: var(--md-sys-color-on-surface-variant);">Leads Generated</label>
+                      <input type="number" id="event-leads" value="${editEvent ? editEvent.leads_generated || '' : ''}" class="md-input" placeholder="0">
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: var(--spacing-md); justify-content: flex-end; margin-top: var(--spacing-lg);">
+                  <button type="button" class="md-btn md-btn-outlined ripple" onclick="app.toggleAddEventForm()">Cancel</button>
+                  <button type="submit" class="md-btn md-btn-filled ripple">${isEdit ? '✏️ Update Event' : '✨ Add Event to Calendar'}</button>
+                </div>
+              </form>
+            </div>`;
+
+        document.getElementById('event-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (isEdit) {
+            this.updateEvent(editEvent.id);
+          } else {
+            this.addEvent();
+          }
+        });
+
+        // Track form changes to mark as dirty
+        const formInputs = document.getElementById('event-form').querySelectorAll('input, select, textarea');
+        formInputs.forEach(input => {
+          input.addEventListener('change', () => { this.formDirty = true; });
+          input.addEventListener('input', () => { this.formDirty = true; });
+        });
+      },
+
+      async addEvent() {
+        const verticals = [];
+        if (document.getElementById('vertical-solar').checked) verticals.push('solar');
+        if (document.getElementById('vertical-tech').checked) verticals.push('tech');
+        if (document.getElementById('vertical-energy').checked) verticals.push('energy');
+
+        if (verticals.length === 0) {
+          this.showSnackbar('Please select at least one vertical', 'error');
+          return;
+        }
+
+        const event = {
+          // id: Generated by Supabase
+          month: parseInt(document.getElementById('event-month').value),
+          day: parseInt(document.getElementById('event-day').value),
+          end_day: parseInt(document.getElementById('event-end-day').value) || null,
+          name: document.getElementById('event-name').value,
+          type: document.getElementById('event-type').value,
+          location: document.getElementById('event-location').value,
+          description: document.getElementById('event-description').value,
+          website: document.getElementById('event-website').value,
+          pricing: document.getElementById('event-pricing').value,
+          cost: document.getElementById('event-cost').value,
+          verticals: verticals,
+          priority: parseInt(document.getElementById('event-priority').value),
+          attendance_status: document.getElementById('event-status').value,
+          notes: document.getElementById('event-notes').value,
+          budget_allocated: parseFloat(document.getElementById('event-budget').value) || 0,
+          actual_cost: parseFloat(document.getElementById('event-actual-cost').value) || 0,
+          roi_score: parseInt(document.getElementById('event-roi').value) || 0,
+          contacts_made: parseInt(document.getElementById('event-contacts').value) || 0,
+          leads_generated: parseInt(document.getElementById('event-leads').value) || 0
+        };
+
+        try {
+          const { data, error } = await supabaseClient.from('marketing_events').insert([event]).select();
+          if (error) throw error;
+          this.toggleAddEventForm();
+          this.showSnackbar('Event added successfully!', 'success');
+        } catch (error) {
+          console.error('Error adding event:', error);
+          this.showSnackbar('Error adding event', 'error');
+        }
+      },
+
+      async updateEvent(eventId) {
+        const verticals = [];
+        if (document.getElementById('vertical-solar').checked) verticals.push('solar');
+        if (document.getElementById('vertical-tech').checked) verticals.push('tech');
+        if (document.getElementById('vertical-energy').checked) verticals.push('energy');
+
+        if (verticals.length === 0) {
+          this.showSnackbar('Please select at least one vertical', 'error');
+          return;
+        }
+
+        const updates = {
+          month: parseInt(document.getElementById('event-month').value),
+          day: parseInt(document.getElementById('event-day').value),
+          end_day: parseInt(document.getElementById('event-end-day').value) || null,
+          name: document.getElementById('event-name').value,
+          type: document.getElementById('event-type').value,
+          location: document.getElementById('event-location').value,
+          description: document.getElementById('event-description').value,
+          website: document.getElementById('event-website').value,
+          pricing: document.getElementById('event-pricing').value,
+          cost: document.getElementById('event-cost').value,
+          verticals: verticals,
+          priority: parseInt(document.getElementById('event-priority').value),
+          attendance_status: document.getElementById('event-status').value,
+          notes: document.getElementById('event-notes').value,
+          budget_allocated: parseFloat(document.getElementById('event-budget').value) || 0,
+          actual_cost: parseFloat(document.getElementById('event-actual-cost').value) || 0,
+          roi_score: parseInt(document.getElementById('event-roi').value) || 0,
+          contacts_made: parseInt(document.getElementById('event-contacts').value) || 0,
+          leads_generated: parseInt(document.getElementById('event-leads').value) || 0
+        };
+
+        try {
+          const { error } = await supabaseClient.from('marketing_events').update(updates).eq('id', eventId);
+          if (error) throw error;
+          this.closeModal();
+          this.toggleAddEventForm();
+          this.showSnackbar('Event updated successfully!', 'success');
+        } catch (error) {
+          console.error('Error updating event:', error);
+          this.showSnackbar('Error updating event', 'error');
+        }
+      },
+
+      async deleteEvent(eventId) {
+        if (!confirm('Are you sure you want to delete this event?')) return;
+        try {
+          const { error } = await supabaseClient.from('marketing_events').delete().eq('id', eventId);
+          if (error) throw error;
+          this.closeModal();
+          this.showSnackbar('Event deleted successfully!', 'success');
+        } catch (error) {
+          console.error('Error deleting event:', error);
+          this.showSnackbar('Error deleting event', 'error');
+        }
+      },
+
+      showDayEvents(month, day) {
+        const dayEvents = this.events.filter(e => e.month === month && day >= e.day && day <= (e.end_day || e.day));
+        if (dayEvents.length === 1) {
+          this.showEventDetails(dayEvents[0].id);
+        } else if (dayEvents.length > 1) {
+          this.showSnackbar(`${dayEvents.length} events on this day - Click event to view details`);
+        }
+      },
+
+      showEventDetails(eventId) {
+        const event = this.events.find(e => e.id === eventId);
+        if (!event) return;
+
+        const modal = document.getElementById('event-modal');
+        modal.innerHTML = `<div class="modal-content">
+              <div style="padding: var(--spacing-xl);">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--spacing-lg);">
+                  <h2 style="font-size: 28px; font-weight: 400; font-family: 'Roboto Flex', sans-serif; color: var(--md-sys-color-on-surface);">${event.name}</h2>
+                  <button onclick="app.closeModal()" class="md-btn md-btn-text" style="font-size: 24px; padding: 8px;">✕</button>
+                </div>
+                <div style="margin-bottom: var(--spacing-lg);">
+                  ${this.getVerticalBadges(event.verticals)}
+                  ${this.getStatusBadge(event.attendance_status)}
+                  ${this.getPriorityBadge(event.priority)}
+                </div>
+                <div style="display: grid; gap: var(--spacing-lg);">
+                  <div>
+                    <div style="font-weight: 500; color: var(--md-sys-color-on-surface-variant); margin-bottom: var(--spacing-sm);">📅 Date</div>
+                    <div>${this.MONTH_NAMES[event.month - 1]} ${event.day} ${event.end_day ? `- ${event.end_day}` : ''}, 2026</div>
+                  </div>
+                  <div>
+                    <div style="font-weight: 500; color: var(--md-sys-color-on-surface-variant); margin-bottom: var(--spacing-sm);">🏷️ Type</div>
+                    <div>${this.getEventTypeLabel(event.type)}</div>
+                  </div>
+                  <div>
+                    <div style="font-weight: 500; color: var(--md-sys-color-on-surface-variant); margin-bottom: var(--spacing-sm);">📍 Location</div>
+                    <div>${event.location}</div>
+                  </div>
+                  ${event.description ? `<div><div style="font-weight: 500; color: var(--md-sys-color-on-surface-variant); margin-bottom: var(--spacing-sm);">📝 Description</div><div style="line-height: 1.6;">${event.description}</div></div>` : ''}
+                  ${event.website ? `<div><div style="font-weight: 500; color: var(--md-sys-color-on-surface-variant); margin-bottom: var(--spacing-sm);">🔗 Website</div><div><a href="${event.website}" target="_blank" style="color: var(--md-sys-color-primary); text-decoration: none;">${event.website}</a></div></div>` : ''}
+                  <div>
+                    <div style="font-weight: 500; color: var(--md-sys-color-on-surface-variant); margin-bottom: var(--spacing-sm);">💰 Pricing</div>
+                    <div>${event.pricing === 'free' ? '🆓 Free' : event.pricing === 'paid' && event.cost ? event.cost : event.pricing}</div>
+                  </div>
+                  ${event.notes ? `<div><div style="font-weight: 500; color: var(--md-sys-color-on-surface-variant); margin-bottom: var(--spacing-sm);">📌 Personal Notes</div><div style="line-height: 1.6;">${event.notes}</div></div>` : ''}
+                  
+                  ${event.budget_allocated || event.actual_cost || event.roi_score ? `
+                  <div style="border-top: 2px solid var(--md-sys-color-primary); padding-top: var(--spacing-lg); margin-top: var(--spacing-lg);">
+                    <div style="font-weight: 500; color: var(--md-sys-color-primary); margin-bottom: var(--spacing-md); font-size: 18px;">Budget & ROI</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--spacing-md);">
+                      ${event.budget_allocated ? `<div><div style="font-weight: 500; color: var(--md-sys-color-on-surface-variant); font-size: 12px;">Budget Allocated</div><div style="font-size: 18px; font-weight: 500;">₹${event.budget_allocated.toLocaleString()}</div></div>` : ''}
+                      ${event.actual_cost ? `<div><div style="font-weight: 500; color: var(--md-sys-color-on-surface-variant); font-size: 12px;">Actual Cost</div><div style="font-size: 18px; font-weight: 500;">₹${event.actual_cost.toLocaleString()}</div></div>` : ''}
+                      ${event.roi_score ? `<div><div style="font-weight: 500; color: var(--md-sys-color-on-surface-variant); font-size: 12px;">ROI Score</div><div style="font-size: 18px; font-weight: 500;">${event.roi_score}/10</div></div>` : ''}
+                      ${event.contacts_made ? `<div><div style="font-weight: 500; color: var(--md-sys-color-on-surface-variant); font-size: 12px;">Contacts Made</div><div style="font-size: 18px; font-weight: 500;">${event.contacts_made}</div></div>` : ''}
+                      ${event.leads_generated ? `<div><div style="font-weight: 500; color: var(--md-sys-color-on-surface-variant); font-size: 12px;">Leads Generated</div><div style="font-size: 18px; font-weight: 500;">${event.leads_generated}</div></div>` : ''}
+                    </div>
+                  </div>` : ''}
+                </div>
+                <div style="display: flex; gap: var(--spacing-md); justify-content: flex-end; margin-top: var(--spacing-xl); padding-top: var(--spacing-xl); border-top: 1px solid var(--md-sys-color-surface-variant);">
+                  <button class="md-btn md-btn-outlined ripple edit-event-btn" data-event-id="${event.id}">✏️ Edit Event</button>
+                  <button class="md-btn md-btn-outlined ripple delete-event-btn" data-event-id="${event.id}" style="color: var(--md-sys-color-error); border-color: var(--md-sys-color-error);">🗑️ Delete Event</button>
+                </div>
+              </div>
+            </div>`;
+        modal.classList.add('show');
+
+        // Attach event listeners to buttons using data attributes
+        setTimeout(() => {
+          const editBtn = modal.querySelector('.edit-event-btn');
+          const deleteBtn = modal.querySelector('.delete-event-btn');
+
+          if (editBtn) {
+            editBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const eventId = editBtn.getAttribute('data-event-id');
+              console.log('Edit button clicked, event ID:', eventId);
+              this.openEditForm(eventId);
+            });
+          }
+
+          if (deleteBtn) {
+            deleteBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const eventId = deleteBtn.getAttribute('data-event-id');
+              console.log('Delete button clicked, event ID:', eventId);
+              this.deleteEvent(eventId);
+            });
+          }
+        }, 0);
+      },
+
+      closeModal() {
+        const modal = document.getElementById('event-modal');
+        modal.classList.remove('show');
+      },
+
+      // ============================================
+      // EXPORT
+      // ============================================
+      exportToCSV() {
+        const filtered = this.filterEvents(this.events);
+        const sorted = this.sortEvents(filtered);
+
+        if (sorted.length === 0) {
+          this.showSnackbar('No events to export', 'error');
+          return;
+        }
+
+        const headers = ['Date', 'Event Name', 'Type', 'Location', 'Verticals', 'Priority', 'Status', 'Pricing', 'Cost', 'Description', 'Website', 'Why Good', 'Value Added', 'Notes', 'Budget Allocated', 'Actual Cost', 'ROI Score', 'Contacts Made', 'Leads Generated'];
+        const rows = sorted.map(e => [
+          `${this.MONTH_NAMES[e.month - 1]} ${e.day} ${e.end_day ? `- ${e.end_day}` : ''}, 2026`,
+          e.name,
+          this.getEventTypeLabel(e.type),
+          e.location,
+          e.verticals?.join(', ') || '',
+          e.priority || 3,
+          e.attendance_status || '',
+          e.pricing || '',
+          e.cost || '',
+          e.description || '',
+          e.website || '',
+          e.why_good || '',
+          e.value_added || '',
+          e.notes || '',
+          e.budget_allocated || 0,
+          e.actual_cost || 0,
+          e.roi_score || 0,
+          e.contacts_made || 0,
+          e.leads_generated || 0
+        ]);
+
+        let csv = headers.join(',') + '\n';
+        rows.forEach(row => {
+          csv += row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',') + '\n';
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `events-2026-${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+        this.showSnackbar('CSV exported successfully!', 'success');
+      },
+
+      // ============================================
+      // THEME MANAGEMENT
+      // ============================================
+      loadTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        this.darkMode = savedTheme === 'dark';
+        this.applyTheme();
+      },
+
+      toggleTheme() {
+        this.darkMode = !this.darkMode;
+        localStorage.setItem('theme', this.darkMode ? 'dark' : 'light');
+        this.applyTheme();
+        this.showSnackbar(`${this.darkMode ? 'Dark' : 'Light'} mode activated`, 'success');
+      },
+
+      applyTheme() {
+        const body = document.body;
+        if (this.darkMode) {
+          body.classList.remove('light-mode');
+          body.classList.add('dark-mode');
+          document.querySelector('.theme-icon').textContent = '☀️';
+        } else {
+          body.classList.remove('dark-mode');
+          body.classList.add('light-mode');
+          document.querySelector('.theme-icon').textContent = '🌙';
+        }
+      },
+
+      // ============================================
+      // FORM MANAGEMENT ENHANCEMENTS
+      // ============================================
+      checkFormDirty(callback) {
+        if (this.formOpen && this.formDirty) {
+          const confirmed = confirm('You have unsaved changes. Do you want to discard them?');
+          if (confirmed) {
+            this.formDirty = false;
+            this.formOpen = false;
+            this.toggleAddEventForm(); // Close the form
+            callback();
+          }
+        } else {
+          callback();
+        }
+      }
+    };
+
+    // Initialize app when DOM is ready
+    document.addEventListener('DOMContentLoaded', () => {
+      app.init();
+    });
+  </script>
+</body>
+
+</html>
